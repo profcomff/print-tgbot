@@ -66,3 +66,24 @@ def test_membership_http_error_does_not_write_to_db(handlers, mocker, update):
 
     session.assert_not_called()
     update.message.reply_text.assert_awaited_once_with(handlers.ans.print_err)
+
+
+@pytest.mark.parametrize('grant', [None, 'job-token'])
+def test_success_returns_pin_with_both_api_versions(handlers, mocker, update, grant):
+    mocker.patch.object(handlers, '__auth', return_value=(1, 'Иванов', '123'))
+    mocker.patch.object(handlers, '__get_attachments', new=AsyncMock(return_value=BytesIO(b'pdf')))
+    mocker.patch.object(handlers.marketing, 'print_success')
+    created, uploaded = Mock(status_code=200), Mock(status_code=200)
+    created.json.return_value = {'pin': '1234'}
+    uploaded.json.return_value = {'qr_grant': grant} if grant else {'pin': '1234'}
+    mocker.patch.object(handlers.requests, 'post', side_effect=[created, uploaded])
+
+    asyncio.run(handlers.handler_print(update, Mock()))
+
+    reply = update.message.reply_text.call_args.kwargs
+    assert '1234' in reply['text']
+    if grant:
+        button = reply['reply_markup'].inline_keyboard[0][0]
+        assert button.web_app.url == handlers.settings.PRINT_URL_QR + '1234~job-token'
+    else:
+        assert reply['reply_markup'] is None

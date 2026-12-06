@@ -144,21 +144,17 @@ async def handler_print(update: Update, context: ContextTypes.DEFAULT_TYPE):
             timeout=PRINT_API_TIMEOUT,
         )
         if r.status_code == 200:
-            reply_markup = InlineKeyboardMarkup(
-                [
+            grant = r.json().get('qr_grant')
+            reply_markup = None
+            if grant:
+                reply_markup = InlineKeyboardMarkup(
                     [
-                        InlineKeyboardButton(
-                            text=ans.qr,
-                            web_app=WebAppInfo(
-                                ans.qr_print.format(settings.PRINT_URL_QR, pin + '~' + r.json()['qr_grant'])
-                            ),
-                        )
-                    ],
-                    [InlineKeyboardButton(ans.kb_print, callback_data=f'print_settings_{pin}')],
-                ]
-            )
+                        [qr_button(pin, grant)],
+                        [InlineKeyboardButton(ans.kb_print, callback_data=f'print_settings_{pin}')],
+                    ]
+                )
             await update.message.reply_text(
-                text=ans.send_to_print.format(display_filename, escape(pin)),
+                text=ans.send_to_print.format(display_filename, escape(pin)) + (ans.qr_hint if grant else ''),
                 reply_markup=reply_markup,
                 reply_to_message_id=update.message.id,
                 disable_web_page_preview=True,
@@ -295,12 +291,6 @@ async def __print_settings_solver(update: Update, context: CallbackContext):
     keyboard = [
         [
             InlineKeyboardButton(
-                text=ans.qr,
-                web_app=WebAppInfo(ans.qr_print.format(settings.PRINT_URL_QR, pin + '~' + r.json()['qr_grant'])),
-            )
-        ],
-        [
-            InlineKeyboardButton(
                 f'{ans.kb_print_copies} {options["copies"]}',
                 callback_data=f'print_copies_{pin}',
             )
@@ -312,8 +302,14 @@ async def __print_settings_solver(update: Update, context: CallbackContext):
             )
         ],
     ]
+    if grant := r.json().get('qr_grant'):
+        keyboard.insert(0, [qr_button(pin, grant)])
     reply_markup = InlineKeyboardMarkup(keyboard)
     await update.callback_query.edit_message_reply_markup(reply_markup=reply_markup)
+
+
+def qr_button(pin: str, grant: str) -> InlineKeyboardButton:
+    return InlineKeyboardButton(ans.qr, web_app=WebAppInfo(f'{settings.PRINT_URL_QR}{pin}~{grant}'))
 
 
 def __auth(update):
