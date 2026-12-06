@@ -53,11 +53,14 @@ jobs:
       name: Testing
     env:
       CONTAINER_NAME: com_profcomff_tgbot_print_test
+      PRINT_API_TOKEN: ${{ secrets.PRINT_API_TOKEN }}
     permissions:
       packages: read
     steps:
       - name: Log in to the Container registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ${{ env.REGISTRY }} -u ${{ github.actor }} --password-stdin
+      - name: Check print API credential
+        run: test -n "$PRINT_API_TOKEN"
       - name: Pull new version
         run: docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:test
       - name: Migrate DB
@@ -68,6 +71,7 @@ jobs:
             --env DB_DSN=${{ secrets.DB_DSN }} \
             --env BOT_TOKEN=${{ secrets.BOT_TOKEN }} \
             --env MARKETING_URL=${{ vars.MARKETING_URL }} \
+            --env PRINT_API_TOKEN \
             --env PRINT_URL=${{ vars.PRINT_URL }} \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --env MAX_PDF_SIZE_MB=${{ vars.MAX_PDF_SIZE_MB }} \
@@ -85,6 +89,7 @@ jobs:
             --env DB_DSN='${{ secrets.DB_DSN }}' \
             --env BOT_TOKEN='${{ secrets.BOT_TOKEN }}' \
             --env MARKETING_URL='${{ vars.MARKETING_URL }}' \
+            --env PRINT_API_TOKEN \
             --env PRINT_URL='${{ vars.PRINT_URL }}' \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --env MAX_PDF_SIZE_MB=${{ vars.MAX_PDF_SIZE_MB }} \
@@ -101,11 +106,14 @@ jobs:
       name: Production
     env:
       CONTAINER_NAME: com_profcomff_tgbot_print
+      PRINT_API_TOKEN: ${{ secrets.PRINT_API_TOKEN }}
     permissions:
       packages: read
     steps:
       - name: Log in to the Container registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ${{ env.REGISTRY }} -u ${{ github.actor }} --password-stdin
+      - name: Check print API credential
+        run: test -n "$PRINT_API_TOKEN"
       - name: Pull new version
         run: docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
       - name: Migrate DB
@@ -116,6 +124,7 @@ jobs:
             --env DB_DSN=${{ secrets.DB_DSN }} \
             --env BOT_TOKEN=${{ secrets.BOT_TOKEN }} \
             --env MARKETING_URL=${{ vars.MARKETING_URL }} \
+            --env PRINT_API_TOKEN \
             --env PRINT_URL=${{ vars.PRINT_URL }} \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --env MAX_PDF_SIZE_MB=${{ vars.MAX_PDF_SIZE_MB }} \
@@ -133,6 +142,7 @@ jobs:
             --env DB_DSN='${{ secrets.DB_DSN }}' \
             --env BOT_TOKEN='${{ secrets.BOT_TOKEN }}' \
             --env MARKETING_URL='${{ vars.MARKETING_URL }}' \
+            --env PRINT_API_TOKEN \
             --env PRINT_URL='${{ vars.PRINT_URL }}' \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --env MAX_PDF_SIZE_MB=${{ vars.MAX_PDF_SIZE_MB }} \
