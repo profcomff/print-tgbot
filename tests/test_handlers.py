@@ -11,6 +11,7 @@ def handlers(monkeypatch):
     monkeypatch.setenv('BOT_TOKEN', '123:test')
     monkeypatch.setenv('DB_DSN', 'postgresql://test@localhost/test')
     monkeypatch.setenv('MARKETING_URL', 'https://marketing.example')
+    monkeypatch.setenv('PRINT_API_TOKEN', 'test-print-credential')
     monkeypatch.setenv('PRINT_URL', 'https://print.example')
     monkeypatch.setenv('PRINT_URL_QR', 'https://print.example/qr/')
     monkeypatch.setenv('MAX_PDF_SIZE_MB', '3')
@@ -35,6 +36,8 @@ def test_upload_413_reports_the_print_limit(handlers, mocker, update):
     asyncio.run(handlers.handler_print(update, Mock()))
 
     assert post.call_count == 2
+    for call in post.call_args_list:
+        assert call.kwargs['headers'] == {'Authorization': 'test-print-credential', 'X-Print-Actor': '1'}
     update.message.reply_text.assert_awaited_once()
     assert update.message.reply_text.call_args.kwargs['text'] == handlers.ans.print_limit_error.format('A &amp; B.pdf')
 

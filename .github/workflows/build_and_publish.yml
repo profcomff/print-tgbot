@@ -68,6 +68,7 @@ jobs:
             --env DB_DSN=${{ secrets.DB_DSN }} \
             --env BOT_TOKEN=${{ secrets.BOT_TOKEN }} \
             --env MARKETING_URL=${{ vars.MARKETING_URL }} \
+            --env PRINT_API_TOKEN='${{ secrets.PRINT_API_TOKEN }}' \
             --env PRINT_URL=${{ vars.PRINT_URL }} \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --env MAX_PDF_SIZE_MB=${{ vars.MAX_PDF_SIZE_MB }} \
@@ -85,6 +86,7 @@ jobs:
             --env DB_DSN='${{ secrets.DB_DSN }}' \
             --env BOT_TOKEN='${{ secrets.BOT_TOKEN }}' \
             --env MARKETING_URL='${{ vars.MARKETING_URL }}' \
+            --env PRINT_API_TOKEN='${{ secrets.PRINT_API_TOKEN }}' \
             --env PRINT_URL='${{ vars.PRINT_URL }}' \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --env MAX_PDF_SIZE_MB=${{ vars.MAX_PDF_SIZE_MB }} \
@@ -116,6 +118,7 @@ jobs:
             --env DB_DSN=${{ secrets.DB_DSN }} \
             --env BOT_TOKEN=${{ secrets.BOT_TOKEN }} \
             --env MARKETING_URL=${{ vars.MARKETING_URL }} \
+            --env PRINT_API_TOKEN='${{ secrets.PRINT_API_TOKEN }}' \
             --env PRINT_URL=${{ vars.PRINT_URL }} \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --env MAX_PDF_SIZE_MB=${{ vars.MAX_PDF_SIZE_MB }} \
@@ -133,6 +136,7 @@ jobs:
             --env DB_DSN='${{ secrets.DB_DSN }}' \
             --env BOT_TOKEN='${{ secrets.BOT_TOKEN }}' \
             --env MARKETING_URL='${{ vars.MARKETING_URL }}' \
+            --env PRINT_API_TOKEN='${{ secrets.PRINT_API_TOKEN }}' \
             --env PRINT_URL='${{ vars.PRINT_URL }}' \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --env MAX_PDF_SIZE_MB=${{ vars.MAX_PDF_SIZE_MB }} \

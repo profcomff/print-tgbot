@@ -123,6 +123,7 @@ async def handler_print(update: Update, context: ContextTypes.DEFAULT_TYPE):
         requests.post,
         settings.PRINT_URL + '/file',
         json={'surname': requisites[1], 'number': requisites[2], 'filename': filename, 'source': 'tgbot'},
+        headers=settings.print_headers(update.effective_user.id),
         timeout=PRINT_API_TIMEOUT,
     )
     if r.status_code == 200:
@@ -135,14 +136,22 @@ async def handler_print(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 {'Expires': '0'},
             )
         }
-        r = await to_thread(requests.post, settings.PRINT_URL + '/file/' + pin, files=files, timeout=PRINT_API_TIMEOUT)
+        r = await to_thread(
+            requests.post,
+            settings.PRINT_URL + '/file/' + pin,
+            files=files,
+            headers=settings.print_headers(update.effective_user.id),
+            timeout=PRINT_API_TIMEOUT,
+        )
         if r.status_code == 200:
             reply_markup = InlineKeyboardMarkup(
                 [
                     [
                         InlineKeyboardButton(
                             text=ans.qr,
-                            web_app=WebAppInfo(ans.qr_print.format(settings.PRINT_URL_QR, pin)),
+                            web_app=WebAppInfo(
+                                ans.qr_print.format(settings.PRINT_URL_QR, pin + '~' + r.json()['qr_grant'])
+                            ),
                         )
                     ],
                     [InlineKeyboardButton(ans.kb_print, callback_data=f'print_settings_{pin}')],
@@ -222,6 +231,7 @@ async def handler_register(update: Update, context: ContextTypes.DEFAULT_TYPE):
             requests.get,
             settings.PRINT_URL + '/is_union_member',
             params=dict(surname=surname, v=1, number=number),
+            headers=settings.print_headers(update.effective_user.id),
             timeout=PRINT_API_TIMEOUT,
         )
         response.raise_for_status()
@@ -252,7 +262,12 @@ async def __print_settings_solver(update: Update, context: CallbackContext):
     _, button, pin = update.callback_query.data.split('_')
 
     file_url = f'{settings.PRINT_URL}/file/{pin}'
-    r = await to_thread(requests.get, file_url, timeout=PRINT_API_TIMEOUT)
+    r = await to_thread(
+        requests.get,
+        file_url + '/options',
+        headers=settings.print_headers(update.effective_user.id),
+        timeout=PRINT_API_TIMEOUT,
+    )
     if r.status_code == 200:
         options = r.json()['options']
     else:
@@ -266,7 +281,13 @@ async def __print_settings_solver(update: Update, context: CallbackContext):
     else:
         await context.bot.answer_callback_query(update.callback_query.id, ans.settings_warning)
 
-    r = await to_thread(requests.patch, file_url, json={'options': options}, timeout=PRINT_API_TIMEOUT)
+    r = await to_thread(
+        requests.patch,
+        file_url,
+        json={'options': options},
+        headers=settings.print_headers(update.effective_user.id),
+        timeout=PRINT_API_TIMEOUT,
+    )
     if r.status_code != 200:
         await update.callback_query.message.reply_text(ans.settings_change_fail)
         return
@@ -275,7 +296,7 @@ async def __print_settings_solver(update: Update, context: CallbackContext):
         [
             InlineKeyboardButton(
                 text=ans.qr,
-                web_app=WebAppInfo(ans.qr_print.format(settings.PRINT_URL_QR, pin)),
+                web_app=WebAppInfo(ans.qr_print.format(settings.PRINT_URL_QR, pin + '~' + r.json()['qr_grant'])),
             )
         ],
         [
